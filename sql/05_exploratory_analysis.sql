@@ -62,3 +62,19 @@ FROM `blix-marketing-analysis.marts.user_engagement`
 GROUP BY channel, system
 ORDER BY channel, system;
 
+-- Sensitivity analysis using a stricter engagement definition
+
+SELECT
+    channel,
+    ROUND(
+        SAFE_DIVIDE(SUM(eligible_spend_pln), SUM(engaged_users)), 2
+    ) AS cost_per_engaged_user,
+
+    ROUND(
+        SAFE_DIVIDE(SUM(eligible_spend_pln), SUM(high_engagement_users)), 2
+    ) AS cost_per_high_engagement_user
+
+FROM `blix-marketing-analysis.marts.daily_channel_performance`
+WHERE channel != 'Organic'
+GROUP BY channel
+ORDER BY cost_per_high_engagement_user;
