@@ -81,9 +81,9 @@ FROM `blix-marketing-analysis.raw.ad_network_downloads`;
 -- Check event attribution and observation window
 
 SELECT
-    COUNTIF(i.device_key IS NULL) AS unmatched_events,
-    COUNTIF(e.event_time < i.install_time) AS events_before_install,
-    COUNTIF(e.event_time >= i.install_time + 7 * 24 * 60 * 60)
+    COUNTIF(i.device_key IS NULL) AS unmatched_events,       -- Can the event be attributed to the installation?
+    COUNTIF(e.event_time < i.install_time) AS events_before_install,   -- Did the event occur on or after installation?
+    COUNTIF(e.event_time >= i.install_time + 7 * 24 * 60 * 60) -- Is it within 7 days of installation?
         AS events_outside_7_days
 FROM `blix-marketing-analysis.raw.events` e
 LEFT JOIN `blix-marketing-analysis.raw.installs` i
