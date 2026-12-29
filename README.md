@@ -51,6 +51,21 @@ Dane w BigQuery podzielono na trzy warstwy:
 Pliki CSV → Python → BigQuery (raw → staging → marts) → Data Studio
 ```
 
+## Wybór technologii
+
+SQL wykorzystano do czyszczenia, łączenia i agregowania danych oraz obliczania metryk marketingowych. Ponieważ dane znajdowały się w BigQuery, nie było potrzeby pobierania ich do Pythona w celu wykonania tych operacji.
+
+Pythona wykorzystano do wczytania plików CSV oraz analizy statystycznej.
+
+Projekt można byłoby rozbudować o dodatkowe rozwiązania:
+
+- Automatyczny pipeline do wczytywania nowych danych do BigQuery.
+- Google Dataform do zarządzania transformacjami SQL, kolejnością ich wykonywania i zależnościami między tabelami.
+- Automatyczne kontrole jakości danych, np. sprawdzanie duplikatów, wartości NULL i unikalności kluczy.
+- Harmonogram uruchamiania procesów i monitorowanie błędów.
+
+Ponieważ projekt opiera się na dostarczonym zbiorze danych, który nie wymaga regularnej aktualizacji, nie było potrzeby automatyzowania całego procesu.
+
 ## Jakość danych
 
 Przed rozpoczęciem analizy sprawdzono jakość danych i zidentyfikowano następujące problemy:
@@ -215,13 +230,12 @@ Na podstawie wyników przygotowano rekomendacje dotyczące podziału budżetu dl
 
 ## Ograniczenia analizy
 
-- Brak danych o przychodach i długoterminowej retencji użytkowników.
+- Brak danych pozwalających ocenić, jakie przychody generują pozyskani użytkownicy oraz czy regularnie korzystają z aplikacji w dłuższym okresie, np. po 30 lub 90 dniach.
 - Brak części poprawnych identyfikatorów.
 - Mała liczba instalacji w Samsung Ads.
-- Brak pełnego siedmiodniowego okresu obserwacji dla instalacji z końca listopada.
 
 Zaangażowanie w pierwszych siedmiu dniach pozwala ocenić początkową aktywność użytkownika, ale nie jego długoterminową wartość.
 
 ## Wykorzystanie AI
 
-ChatGPT wykorzystano jako wsparcie przy planowaniu analizy, przygotowaniu i weryfikacji kodu SQL oraz Python, a także zebraniu i uporządkowaniu informacji potrzebnych do przygotowania dokumentacji projektu (README).
+Claude wspierał planowanie analizy, tworzenie kodu SQL i Python oraz sprawdzanie jego poprawności. ChatGPT 6.2 Sol pomógł zebrać i uporządkować informacje potrzebne do przygotowania dokumentacji projektu w README.
