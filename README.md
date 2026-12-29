@@ -8,11 +8,11 @@ Analiza obejmuje również zmiany wyników w czasie, istotność statystyczną r
 
 ## Technologie
 
-Python · SQL · Google BigQuery · Looker Studio · Jupyter Notebook · Git · GitHub
+Python · SQL · Google BigQuery · Data Studio · Jupyter Notebook · Git · GitHub
 
 ## Dashboard
 
-[Przejdź do interaktywnego dashboardu w Looker Studio](https://datastudio.google.com/reporting/c2b851fa-0b89-435e-b9b4-d8d2cf7b41f2)
+[Przejdź do interaktywnego dashboardu w Data Studio](https://datastudio.google.com/reporting/c2b851fa-0b89-435e-b9b4-d8d2cf7b41f2)
 
 ### Strona 1 – Efektywność kanałów
 
@@ -48,9 +48,7 @@ Dane w BigQuery podzielono na trzy warstwy:
 - **marts** – dane przygotowane do analizy i dashboardu.
 
 ```text
-Pliki CSV → Python → BigQuery (raw → staging → marts)
-                                  ↓
-                            Looker Studio
+Pliki CSV → Python → BigQuery (raw → staging → marts) → Data Studio
 ```
 
 ## Jakość danych
