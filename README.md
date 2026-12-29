@@ -226,4 +226,4 @@ Zaangażowanie w pierwszych siedmiu dniach pozwala ocenić początkową aktywno�
 
 ## Wykorzystanie AI
 
-ChatGPT wykorzystano jako wsparcie przy planowaniu analizy, przygotowaniu i weryfikacji kodu SQL oraz Python.
+ChatGPT wykorzystano jako wsparcie przy planowaniu analizy, przygotowaniu i weryfikacji kodu SQL oraz Python, a także zebraniu i uporządkowaniu informacji potrzebnych do przygotowania dokumentacji projektu (README).
