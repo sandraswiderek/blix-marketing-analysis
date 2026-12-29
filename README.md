@@ -153,7 +153,7 @@ Wskaźniki obliczano na podstawie sum, a nie średniej z dziennych wyników.
 
 - W Meta Ads zaangażowanie użytkowników iOS wyniosło 81%, a Androida jedynie 19,6%. Pokazuje to, dlaczego kampanie należy analizować osobno dla obu systemów.
 
-- W czerwcu zaangażowanie w Meta spadło z 73,19% do 60,26%. Uruchomiona wtedy kampania Android Advantage osiągała aż do listopada zaangażowanie na poziomie zaledwie 6–7%, podczas gdy pozostałe kampanie Meta osiągały 74–79%. Wskazuje to, że kampania Android Advantage przez cały okres swojego działania obniżała wskaźnik zaangażowania dla Meta Ads.
+- W czerwcu zaangażowanie w Meta spadło z 73,19% do 60,26%. Uruchomiona wtedy kampania Android Advantage osiągała aż do listopada zaangażowanie na poziomie zaledwie 6–7%, podczas gdy pozostałe kampanie Meta łącznie osiągały około 74–79%. Wskazuje to, że kampania Android Advantage przez cały okres swojego działania obniżała wskaźnik zaangażowania dla Meta Ads.
 
 - Apple Ads pozyskiwał najbardziej zaangażowanych użytkowników spośród głównych płatnych kanałów, ale koszt ich pozyskania był wyższy niż w Meta Ads i Google Ads.
 
