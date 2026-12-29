@@ -26,7 +26,7 @@ Analiza zaangażowania w kolejnych miesiącach, skuteczności kampanii, różnic
 
 ![Jakość pozyskania](images/02_jakosc_pozyskania.png)
 
-Dashboard umożliwia filtrowanie danych według daty, kanału i kampanii. Wyniki testów statystycznych dotyczą całego analizowanego okresu i są niezależne od filtrów.
+Dashboard umożliwia filtrowanie wyników według daty, kanału i kampanii. Analiza atrybucji oraz wyniki testów statystycznych dotyczą całego analizowanego okresu i są niezależne od filtrów.
 
 ## Źródła danych
 
@@ -95,7 +95,7 @@ Za nieprawidłowe identyfikatory uznano puste wartości, NULL oraz wartości `00
 
 Instalacje bez poprawnego identyfikatora urządzenia uwzględniono przy obliczaniu liczby i kosztu instalacji, ale pominięto w analizie zaangażowania.
 
-Przy porównywaniu danych między sieciami reklamowymi uwzględniono wyłącznie identyfikatory reklamowe inne niż NULL, pusta wartość oraz `000000`.
+Przy sprawdzaniu, czy ten sam identyfikator reklamowy pojawia się w raportach kilku sieci, uwzględniono wyłącznie poprawne identyfikatory reklamowe.
 
 ### Okres obserwacji
 
@@ -153,7 +153,7 @@ Wskaźniki obliczano na podstawie sum, a nie średniej z dziennych wyników.
 
 - W Meta Ads zaangażowanie użytkowników iOS wyniosło 81%, a Androida jedynie 19,6%. Pokazuje to, dlaczego kampanie należy analizować osobno dla obu systemów.
 
-- W czerwcu zaangażowanie w Meta Ads spadło z 73,19% do 60,26%. Uruchomiona wtedy kampania Android Advantage osiągała do listopada około 6–7% zaangażowania. Bez tej kampanii czerwcowy wynik wyniósłby 75,47%.
+- W czerwcu zaangażowanie w Meta spadło z 73,19% do 60,26%. Uruchomiona wtedy kampania Android Advantage osiągała aż do listopada zaangażowanie na poziomie zaledwie 6–7%, podczas gdy pozostałe kampanie Meta osiągały 74–79%. Wskazuje to, że kampania Android Advantage przez cały okres swojego działania obniżała wskaźnik zaangażowania dla Meta Ads.
 
 - Apple Ads pozyskiwał najbardziej zaangażowanych użytkowników spośród głównych płatnych kanałów, ale koszt ich pozyskania był wyższy niż w Meta Ads i Google Ads.
 
@@ -220,7 +220,7 @@ Na podstawie wyników przygotowano rekomendacje dotyczące podziału budżetu dl
 - Brak danych o przychodach i długoterminowej retencji użytkowników.
 - Brak części poprawnych identyfikatorów.
 - Mała liczba instalacji w Samsung Ads.
-- Brak danych po 30 listopada 2026 roku.
+- Brak pełnego siedmiodniowego okresu obserwacji dla instalacji z końca listopada.
 
 Zaangażowanie w pierwszych siedmiu dniach pozwala ocenić początkową aktywność użytkownika, ale nie jego długoterminową wartość.
 

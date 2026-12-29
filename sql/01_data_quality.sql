@@ -132,3 +132,17 @@ SELECT
     COUNTIF(advertising_id = '000000') AS placeholder_advertising_ids
 FROM `blix-marketing-analysis.raw.ad_network_downloads`
 GROUP BY network;
+
+-- Calculate the percentage of invalid advertising IDs
+
+SELECT
+    COUNT(*) AS total_installs,
+    COUNTIF(ad_id IS NULL OR ad_id IN ('', '000000'))
+        AS invalid_ad_ids,
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(ad_id IS NULL OR ad_id IN ('', '000000')),
+            COUNT(*)
+        ), 2
+    ) AS invalid_ad_ids_pct
+FROM `blix-marketing-analysis.raw.installs`;

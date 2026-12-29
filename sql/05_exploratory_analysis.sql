@@ -78,3 +78,29 @@ FROM `blix-marketing-analysis.marts.daily_channel_performance`
 WHERE channel != 'Organic'
 GROUP BY channel
 ORDER BY cost_per_high_engagement_user;
+
+-- Compare Meta Android Advantage with other Meta campaigns
+
+SELECT
+    DATE_TRUNC(day, MONTH) AS month,
+
+    CASE
+        WHEN campaign = 'META_AND_Advantage'
+            THEN 'Android Advantage'
+        ELSE 'Other Meta campaigns'
+    END AS campaign_group,
+
+    SUM(eligible_installs) AS eligible_installs,
+    SUM(engaged_users) AS engaged_users,
+
+    ROUND(
+        100 * SAFE_DIVIDE(
+            SUM(engaged_users),
+            SUM(eligible_installs)
+        ), 2
+    ) AS engagement_rate_pct
+
+FROM `blix-marketing-analysis.marts.daily_channel_performance`
+WHERE channel = 'Meta Ads'
+GROUP BY month, campaign_group
+ORDER BY month, campaign_group;

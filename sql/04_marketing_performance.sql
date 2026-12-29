@@ -110,3 +110,32 @@ SELECT
     SUM(eligible_installs) AS total_eligible_installs,
     SUM(engaged_users) AS total_engaged_users
 FROM `blix-marketing-analysis.marts.daily_channel_performance`;
+
+-- Calculate overall paid marketing KPIs
+
+SELECT
+    SUM(spend_pln) AS total_spend,
+    SUM(paid_installs) AS total_paid_installs,
+
+    ROUND(
+        SAFE_DIVIDE(SUM(spend_pln), SUM(paid_installs)), 2
+    ) AS cpi,
+
+    SUM(paid_engaged_users) AS engaged_users,
+
+    ROUND(
+        100 * SAFE_DIVIDE(
+            SUM(paid_engaged_users),
+            SUM(eligible_installs)
+        ), 2
+    ) AS engagement_rate_pct,
+
+    ROUND(
+        SAFE_DIVIDE(
+            SUM(eligible_spend_pln),
+            SUM(paid_engaged_users)
+        ), 2
+    ) AS cpeu
+
+FROM `blix-marketing-analysis.marts.daily_channel_performance`
+WHERE channel != 'Organic';
