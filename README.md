@@ -1,124 +1,229 @@
-# Blix Marketing Analysis
+# Analiza efektywności marketingu
 
 ## Cel projektu
 
-Celem projektu jest ocena efektywności kanałów marketingowych pod kątem kosztu pozyskania użytkowników oraz ich późniejszej aktywności w aplikacji.
+Celem projektu jest sprawdzenie, które kanały i kampanie reklamowe pozyskują użytkowników najniższym kosztem, a jednocześnie przyciągają osoby, które faktycznie korzystają z aplikacji.
 
-Analiza koncentruje się nie tylko na liczbie i koszcie instalacji, ale przede wszystkim na tym, czy pozyskani użytkownicy faktycznie korzystają z aplikacji.
+Analiza obejmuje również zmiany wyników w czasie, istotność statystyczną różnic między kanałami oraz rozbieżności w danych raportowanych przez sieci reklamowe.
 
 ## Technologie
 
-Python · SQL · Google BigQuery · Looker Studio · Git · GitHub
+Python · SQL · Google BigQuery · Looker Studio · Jupyter Notebook · Git · GitHub
+
+## Dashboard
+
+[Przejdź do interaktywnego dashboardu w Looker Studio](https://datastudio.google.com/reporting/c2b851fa-0b89-435e-b9b4-d8d2cf7b41f2)
+
+### Strona 1 – Efektywność kanałów
+
+Porównanie wydatków reklamowych, liczby instalacji, zaangażowania użytkowników oraz kosztów ich pozyskania.
+
+![Efektywność kanałów](images/01_efektywnosc_kanalow.png)
+
+### Strona 2 – Jakość pozyskania
+
+Analiza zaangażowania w kolejnych miesiącach, skuteczności kampanii, różnic w atrybucji oraz wyników testów statystycznych.
+
+![Jakość pozyskania](images/02_jakosc_pozyskania.png)
+
+Dashboard umożliwia filtrowanie danych według daty, kanału i kampanii. Wyniki testów statystycznych dotyczą całego analizowanego okresu i są niezależne od filtrów.
 
 ## Źródła danych
 
 | Plik | Zawartość | Liczba rekordów |
 |---|---|---:|
-| installs.csv | Instalacje przypisane przez MMP do kanałów i kampanii | 218 316 |
-| events.csv | Zdarzenia wykonywane przez użytkowników aplikacji | 1 515 585 |
-| ad_network_downloads.csv | Pobrania deklarowane przez sieci reklamowe | 269 334 |
-| spend.csv | Wydatki reklamowe w PLN | 3 649 |
+| `installs.csv` | Instalacje przypisane przez MMP | 218 316 |
+| `events.csv` | Zdarzenia wykonywane w aplikacji | 1 515 585 |
+| `ad_network_downloads.csv` | Pobrania raportowane przez sieci reklamowe | 269 334 |
+| `spend.csv` | Wydatki reklamowe w PLN | 3 649 |
 
-Analiza obejmuje okres od stycznia do listopada 2026 roku.
+Okres analizy: **1 stycznia – 30 listopada 2026 roku**.
 
 ## Architektura projektu
 
 Dane w BigQuery podzielono na trzy warstwy:
 
 - **raw** – oryginalne dane źródłowe.
-- **staging** – dane oczyszczone i ujednolicone.
-- **marts** – tabele przygotowane na potrzeby analizy i dashboardu.
+- **staging** – dane po oczyszczeniu i ujednoliceniu.
+- **marts** – dane przygotowane do analizy i dashboardu.
 
-Takie podejście pozwala zachować oryginalne dane, kontrolować kolejne etapy przetwarzania i łatwiej weryfikować otrzymywane wyniki.
+```text
+Pliki CSV → Python → BigQuery (raw → staging → marts)
+                                  ↓
+                            Looker Studio
+```
 
 ## Jakość danych
 
-Przed rozpoczęciem analizy zidentyfikowano kilka problemów:
+Przed rozpoczęciem analizy sprawdzono jakość danych i zidentyfikowano następujące problemy:
 
-- 29 720 identycznych, nadmiarowych rekordów w tabeli zdarzeń.
-- 56 identycznych, nadmiarowych rekordów w danych sieci reklamowych.
-- 187 instalacji z nieprawidłowym identyfikatorem urządzenia.
-- Około 40% instalacji bez prawidłowego identyfikatora reklamowego.
-- Różnice w liczbie pobrań deklarowanych przez sieci reklamowe i instalacji przypisanych przez MMP.
+- 29 720 nadmiarowych, identycznych rekordów w danych o zdarzeniach (`events.csv`).
+- 56 nadmiarowych, identycznych rekordów w raportach sieci reklamowych (`ad_network_downloads.csv`).
+- 187 instalacji z nieprawidłowym identyfikatorem urządzenia (`installs.csv`).
+- 39,73% instalacji bez prawidłowego identyfikatora reklamowego (`installs.csv`).
+- Rozbieżności między pobraniami raportowanymi przez sieci reklamowe (`ad_network_downloads.csv`) a instalacjami przypisanymi przez MMP (`installs.csv`).
 
-Instalacji bez prawidłowego identyfikatora urządzenia nie usunięto całkowicie, ponieważ nadal dostarczają informacji o liczbie instalacji i ich źródle. Wykluczono je jedynie z analizy zaangażowania.
+Usunięto identyczne duplikaty, ujednolicono dane oraz przeliczono daty i godziny na strefę czasową `Europe/Warsaw`.
 
-Sprawdzono również poprawność powiązania zdarzeń z instalacjami oraz wysokość i kompletność wydatków reklamowych.
+## Przyjęte założenia i podejście do analizy
 
-## Podejście do analizy
+### Definicja zaangażowania
 
-1. Weryfikacja struktury, jakości i możliwości połączenia danych.
-2. Oczyszczenie danych oraz konwersja dat do strefy Europe/Warsaw.
-3. Analiza zachowania użytkowników w pierwszych siedmiu dniach po instalacji.
-4. Agregacja instalacji, wydatków i zaangażowania według dnia, kanału i kampanii.
-5. Porównanie efektywności kanałów, kampanii oraz systemów operacyjnych.
-6. Analiza zmian wyników w kolejnych miesiącach.
-7. Weryfikacja istotności statystycznej różnic między kanałami.
-8. Porównanie danych MMP z deklaracjami sieci reklamowych.
+Za zaangażowanego użytkownika uznano osobę, która w ciągu pierwszych siedmiu dni po instalacji wykonała przynajmniej jedno wyszukiwanie (`search_completed`) lub wyświetliła przynajmniej jedną treść (`content_view`).
 
-Instalacje, wydatki i zaangażowanie zagregowano przed ich połączeniem, aby uniknąć powielania kosztów.
+Wybrano te zdarzenia, ponieważ pokazują, że użytkownik korzysta z głównych funkcji aplikacji. Samo ukończenie onboardingu nie zostało uznane za zaangażowanie.
 
-## Założenia biznesowe
+### Powiązanie instalacji ze zdarzeniami
 
-Za zaangażowanego użytkownika uznano osobę, która w ciągu pierwszych siedmiu dni po instalacji wykonała przynajmniej jedno wyszukiwanie lub wyświetliła przynajmniej jedną treść.
+Podczas łączenia instalacji (`installs.csv`) ze zdarzeniami (`events.csv`) sprawdzano:
 
-Ukończenie onboardingu analizowano osobno, ponieważ samo przejście konfiguracji nie świadczy jeszcze o korzystaniu z głównych funkcji aplikacji.
+- Czy zdarzenie można przypisać do instalacji za pomocą identyfikatora urządzenia?
+- Czy zdarzenie nie wystąpiło przed instalacją?
+- Czy zdarzenie wystąpiło w ciągu pierwszych siedmiu dni po instalacji?
 
-Aby zapewnić wszystkim użytkownikom taki sam okres obserwacji, w analizie zaangażowania uwzględniono instalacje do 23 listopada. Instalacje i wydatki analizowano do 30 listopada.
+Każda instalacja była liczona jako zaangażowana tylko raz, niezależnie od liczby zdarzeń.
 
-Kanał Organic wykorzystano jako punkt odniesienia przy ocenie zaangażowania, bez uwzględniania go w kosztach pozyskania płatnych użytkowników.
+### Nieprawidłowe identyfikatory
+
+W danych występują dwa rodzaje identyfikatorów:
+
+- **Identyfikator urządzenia** (`device_key` w `installs.csv` oraz `user_ref` w `events.csv`) – służy do powiązania instalacji z późniejszą aktywnością w aplikacji.
+
+- **Identyfikator reklamowy** (`ad_id` w `installs.csv` oraz `advertising_id` w `ad_network_downloads.csv`) – pozwala sprawdzić, czy różne sieci reklamowe zgłaszają pobrania dla tego samego identyfikatora.
+
+Za nieprawidłowe identyfikatory uznano puste wartości, NULL oraz wartości `000000`.
+
+Instalacje bez poprawnego identyfikatora urządzenia uwzględniono przy obliczaniu liczby i kosztu instalacji, ale pominięto w analizie zaangażowania.
+
+Przy porównywaniu danych między sieciami reklamowymi uwzględniono wyłącznie identyfikatory reklamowe inne niż NULL, pusta wartość oraz `000000`.
+
+### Okres obserwacji
+
+Dane obejmują okres od 1 stycznia do 30 listopada 2026 roku. Przyjęto jednak dwa zakresy analizy:
+
+- **Do 30 listopada** – przy obliczaniu liczby instalacji, wydatków reklamowych i kosztu instalacji (CPI).
+- **Do 23 listopada** – przy obliczaniu zaangażowania i kosztu pozyskania zaangażowanego użytkownika (CPEU).
+
+Instalacje po 23 listopada pominięto w analizie zaangażowania, ponieważ użytkownicy nie mieli pełnych siedmiu dni na skorzystanie z aplikacji. Uwzględnienie tych instalacji mogłoby zaniżyć wskaźnik zaangażowania.
+
+### Unikanie powielania kosztów
+
+Przed połączeniem danych instalacje, zaangażowanie i wydatki zagregowano osobno według dnia, kanału i kampanii. Dzięki temu koszty reklamowe nie zostały wielokrotnie naliczone podczas łączenia tabel.
+
+### Kanały Organic i Samsung Ads
+
+- **Organic** – wykorzystano jako punkt odniesienia, aby porównać zaangażowanie użytkowników pozyskanych z reklam z użytkownikami pozyskanymi organicznie. Kanału nie uwzględniono przy obliczaniu CPI i CPEU, ponieważ w danych źródłowych nie ma przypisanych do niego wydatków reklamowych.
+- **Samsung Ads** – kanał pozyskał jedynie 16 instalacji. Pozostawiono go w tabelach, ale pominięto w głównych wykresach porównujących efektywność i testach statystycznych ze względu na małą próbę.
+
+### Alternatywna definicja zaangażowania
+
+Aby sprawdzić, czy wyniki zależą od przyjętej definicji zaangażowania, przeprowadzono dodatkową analizę (`sql/05_exploratory_analysis.sql`).
+
+Za zaangażowanego użytkownika uznano osobę, która wyświetliła co najmniej trzy treści w ciągu pierwszych siedmiu dni.
+
+Pomimo bardziej wymagającej definicji ranking efektywności kosztowej czterech głównych płatnych kanałów pozostał bez zmian.
 
 ## Główne metryki
 
-| Metryka | Definicja |
+| Metryka | Sposób obliczenia |
 |---|---|
-| CPI | Koszt pozyskania instalacji |
-| Engagement Rate | Odsetek zaangażowanych użytkowników |
-| CPEU | Koszt pozyskania zaangażowanego użytkownika |
-| Onboarding Rate | Odsetek użytkowników, którzy ukończyli onboarding |
-| High Engagement | Co najmniej trzy wyświetlenia treści |
+| CPI (koszt pozyskania instalacji) | Wydatki reklamowe / liczba instalacji przypisanych do płatnych kanałów |
+| Engagement Rate (wskaźnik zaangażowania) | Liczba zaangażowanych instalacji / liczba instalacji z poprawnym identyfikatorem urządzenia i pełnym okresem obserwacji × 100% |
+| CPEU (koszt pozyskania zaangażowanego użytkownika) | Wydatki reklamowe z odpowiadającego okresu / liczba zaangażowanych instalacji przypisanych do płatnych kanałów |
 
-Za główną metrykę efektywności kosztowej przyjęto CPEU, ponieważ niska cena instalacji nie zawsze przekłada się na pozyskanie wartościowego użytkownika.
+Za najważniejszą metrykę kosztową przyjęto CPEU, ponieważ niska cena instalacji nie oznacza, że użytkownik będzie korzystać z aplikacji.
 
-## Najważniejsze obserwacje
+Wskaźniki obliczano na podstawie sum, a nie średniej z dziennych wyników.
 
-- **Niski CPI nie zawsze oznacza wysoką efektywność.** Kampania META_AND_Advantage osiągnęła CPI na poziomie 2,62 zł, jednak koszt pozyskania zaangażowanego użytkownika wyniósł aż 40,68 zł.
+## Wyniki analizy
 
-- **Wyniki kanałów zależą również od systemu operacyjnego.** W przypadku Meta Ads zaangażowanie użytkowników iOS wyniosło 81%, podczas gdy dla Androida było to jedynie 19,60%.
+| Kanał | Instalacje | CPI | Zaangażowanie | CPEU |
+|---|---:|---:|---:|---:|
+| Meta Ads | 59 200 | 5,02 zł | 65,66% | 7,66 zł |
+| Google Ads | 53 650 | 4,45 zł | 52,00% | 8,55 zł |
+| Apple Ads | 11 100 | 9,07 zł | 73,86% | 12,27 zł |
+| TikTok Ads | 27 750 | 5,16 zł | 24,74% | 20,85 zł |
+| Samsung Ads | 16 | 3,69 zł | 68,75% | 5,37 zł |
 
-- **Zmiany w strukturze kampanii wpływają na wyniki całego kanału.** Engagement Rate Meta Ads spadł z 73,19% w maju do 60,26% w czerwcu. W tym samym okresie pojawiła się kampania META_AND_Advantage, charakteryzująca się bardzo niskim zaangażowaniem.
+### Najważniejsze obserwacje
 
-- **Dane sieci reklamowych wymagają ostrożnej interpretacji.** TikTok Ads zadeklarował 104 996 pobrań, podczas gdy MMP przypisał temu kanałowi 27 750 instalacji. Dodatkowo 27,43% prawidłowych, unikalnych identyfikatorów reklamowych występowało w raportach więcej niż jednej sieci.
+- Meta Ads i Google Ads pozyskały najwięcej zaangażowanych użytkowników (odpowiednio 37 063 i 26 916), a jednocześnie osiągnęły najniższy koszt ich pozyskania spośród czterech głównych płatnych kanałów (7,66 zł i 8,55 zł).
 
-- **Wielkość próby ma znaczenie.** Pomimo obiecujących wyników Samsung Ads, zaledwie 16 instalacji nie pozwala na sformułowanie wiarygodnej rekomendacji dotyczącej zwiększenia budżetu.
+- W kampanii Meta Android Advantage instalacja kosztowała tylko 2,62 zł, ale pozyskanie zaangażowanego użytkownika kosztowało aż 40,68 zł.
 
-- **Ranking efektywności kosztowej pozostał bez zmian** po zastosowaniu bardziej wymagającej definicji zaangażowania, opartej na co najmniej trzech wyświetleniach treści.
+- W Meta Ads zaangażowanie użytkowników iOS wyniosło 81%, a Androida jedynie 19,6%. Pokazuje to, dlaczego kampanie należy analizować osobno dla obu systemów.
+
+- W czerwcu zaangażowanie w Meta Ads spadło z 73,19% do 60,26%. Uruchomiona wtedy kampania Android Advantage osiągała do listopada około 6–7% zaangażowania. Bez tej kampanii czerwcowy wynik wyniósłby 75,47%.
+
+- Apple Ads pozyskiwał najbardziej zaangażowanych użytkowników spośród głównych płatnych kanałów, ale koszt ich pozyskania był wyższy niż w Meta Ads i Google Ads.
 
 ## Analiza statystyczna
 
-Do porównania zaangażowania użytkowników wykorzystano test chi-kwadrat oraz test dwóch proporcji z korektą Holma.
+Analizę wykonano w Pythonie (`notebooks/01_statistical_analysis.ipynb`), aby sprawdzić, czy różnice w zaangażowaniu użytkowników można wyjaśnić przypadkiem.
 
-Wykazano istotne statystycznie różnice pomiędzy wszystkimi parami czterech głównych płatnych kanałów: Meta Ads, Google Ads, Apple Ads i TikTok Ads.
+Wykorzystano:
 
-Dodatkowo wyznaczono 95% przedziały ufności, pozwalające ocenić niepewność wyników, szczególnie w przypadku kanałów o niewielkiej liczbie instalacji.
+- Test chi-kwadrat niezależności – sprawdzenie, czy istnieje zależność między kanałem pozyskania a zaangażowaniem.
+- Testy dwóch proporcji – porównanie zaangażowania pomiędzy poszczególnymi parami kanałów.
+- Korektę Holma – ograniczenie ryzyka błędnych wniosków przy wykonywaniu wielu testów.
+- 95% przedziały ufności metodą Wilsona – ocena niepewności wyników.
+
+Testy objęły 145 320 instalacji z czterech głównych płatnych kanałów.
+
+Wszystkie sześć porównań wykazało istotne statystycznie różnice przy poziomie istotności 5%. Największa różnica wystąpiła między Apple Ads a TikTok Ads i wyniosła 49,11 punktu procentowego.
+
+Wyniki potwierdzają różnice w zaangażowaniu, ale nie dowodzą, że sam kanał reklamowy jest ich przyczyną.
+
+## Analiza atrybucji
+
+Porównano pobrania zgłoszone przez sieci reklamowe (`ad_network_downloads.csv`) z instalacjami przypisanymi przez MMP (`installs.csv`).
+
+| Kanał | Rozbieżność względem MMP |
+|---|---:|
+| TikTok Ads | +278,36% |
+| Meta Ads | +45,48% |
+| Google Ads | +24,54% |
+| Apple Ads | +2,01% |
+| Samsung Ads | 0,00% |
+
+Największą różnicę odnotowano w TikTok Ads, który zgłosił 104 996 pobrań, podczas gdy MMP przypisał mu 27 750 instalacji.
+
+Dodatkowo 27,43% poprawnych, unikalnych identyfikatorów reklamowych pojawiło się w raportach co najmniej dwóch różnych sieci.
+
+Wyniki pokazują, że raportów poszczególnych sieci nie należy traktować jako jednego, spójnego źródła informacji o liczbie instalacji.
+
+## Rekomendacje
+
+Na podstawie wyników przygotowano rekomendacje dotyczące podziału budżetu dla wszystkich 13 kampanii reklamowych.
+
+[Rekomendacje dotyczące działań marketingowych (PDF)](rekomendacje.pdf)
 
 ## Struktura repozytorium
 
 | Plik | Przeznaczenie |
 |---|---|
-| load_data.py | Wczytanie danych do BigQuery |
-| sql/00_setup.sql | Utworzenie datasetów |
-| sql/01_data_quality.sql | Kontrola jakości danych |
-| sql/02_staging.sql | Czyszczenie i przygotowanie danych |
-| sql/03_user_engagement.sql | Analiza zaangażowania użytkowników |
-| sql/04_marketing_performance.sql | Obliczenie efektywności marketingowej |
-| sql/05_exploratory_analysis.sql | Analiza trendów, kampanii i systemów operacyjnych |
-| sql/06_attribution_analysis.sql | Analiza różnic w atrybucji |
-| notebooks/01_statistical_analysis.ipynb | Analiza statystyczna |
-| requirements.txt | Zależności środowiska Python |
+| `load_data.py` | Wczytanie danych do BigQuery |
+| `sql/00_setup.sql` | Utworzenie datasetów |
+| `sql/01_data_quality.sql` | Kontrola jakości danych |
+| `sql/02_staging.sql` | Czyszczenie danych |
+| `sql/03_user_engagement.sql` | Analiza zaangażowania |
+| `sql/04_marketing_performance.sql` | Obliczenie metryk marketingowych |
+| `sql/05_exploratory_analysis.sql` | Analiza trendów, kampanii i systemów operacyjnych |
+| `sql/06_attribution_analysis.sql` | Analiza atrybucji |
+| `notebooks/01_statistical_analysis.ipynb` | Analiza statystyczna |
+| `requirements.txt` | Biblioteki Python |
+| `images/` | Zrzuty ekranu dashboardu |
+| `rekomendacje.pdf` | Rekomendacje biznesowe |
 
 ## Ograniczenia analizy
 
-Dostępne dane nie zawierają informacji o przychodach ani długoterminowej retencji, dlatego aktywność w pierwszych siedmiu dniach stanowi przybliżoną miarę wartości użytkownika.
+- Brak danych o przychodach i długoterminowej retencji użytkowników.
+- Brak części poprawnych identyfikatorów.
+- Mała liczba instalacji w Samsung Ads.
+- Brak danych po 30 listopada 2026 roku.
 
-Zaobserwowane różnice między kanałami nie stanowią dowodu związku przyczynowo-skutkowego. Na wyniki mogą wpływać również rodzaje kampanii, systemy operacyjne i charakterystyka pozyskanych użytkowników.
+Zaangażowanie w pierwszych siedmiu dniach pozwala ocenić początkową aktywność użytkownika, ale nie jego długoterminową wartość.
+
+## Wykorzystanie AI
+
+ChatGPT wykorzystano jako wsparcie przy planowaniu analizy, przygotowaniu i weryfikacji kodu SQL oraz Python.
